@@ -2,6 +2,8 @@
 
 AI 기반 비주얼 디자인·애니메이션 제작 운영 시스템입니다. 기획된 콘텐츠를 구조화하고 문서, 화이트보드 영상, 시각 자료와 검수 결과를 하나의 재현 가능한 작업 흐름으로 관리합니다.
 
+**2026.12.1 · 2026년 12월 고도화**에서 [수학·과학 설명 애니메이션 선택 기능](skills/math-explainer/SKILL.md)과 [비트 동기화 선택 기능](skills/beat-sync/SKILL.md)이 추가됐습니다. 전자는 Manim으로 수식 변형·좌표계·통계 차트 영상을 만들고, 후자는 librosa로 배경음악 비트·템포를 로컬 분석해 장면전환 타이밍을 맞춥니다.
+
 **2026.11.3 · 2026년 11월 2차 고도화**에서 [웹툰 선택 기능](skills/webtoon-studio/SKILL.md)이 추가됐습니다. 4컷·에피소드형 웹툰의 콘티 검사, 컷 그림 마련(Claude가 SVG로 직접 그리기 또는 외부 도구 파일), 말풍선 합성, 세로 스크롤 내보내기를 제공합니다.
 
 **2026.11.1 · 2026년 11월 버전**은 로컬 참조 영상의 컷·자막 영역 변화를 분석하고, 원본과 렌더의 화면·시간·오디오 차이를 대조합니다. 분석 결과에서 편집용 OpenFilm 샷 초안도 생성합니다. [11월 참조 영상 사용법](references/reference-video.md) · [10월 OpenFilm 사용법](docs/OCTOBER_2026_KO.md)
@@ -62,6 +64,30 @@ Codex 수동 설치 예: `git clone https://github.com/Neosiki/neo-design-studio
 - Node 18 이상과 Playwright(Chromium)가 필요합니다. 후기·가격은 대표 확인 자료로만 채웁니다.
 
 [웹툰 레시피](skills/webtoon-studio/references/webtoon-recipes.md)
+
+## 수학·과학 설명 애니메이션 선택 기능
+
+수식 변형, 좌표계·함수 그래프, 통계 차트가 중심인 설명 영상은 [math-explainer 스킬](skills/math-explainer/SKILL.md)을 선택합니다. 일반 영상의 HyperFrames 기본 경로와 삼방향 선택 절차는 유지합니다.
+
+- 렌더러는 Manim(Python+Cairo/OpenGL)이며 HyperFrames/GSAP와 시간 계약이 다릅니다. 완성된 MP4로만 다른 엔진과 합성합니다.
+- `scaffold_scene.py`가 수식 변형(`formula`)·좌표계+그래프(`graph`)·통계 차트(`stats`) 세 가지 씬 뼈대를 생성합니다.
+- 차트 색상은 `dataviz` 스킬의 색상 공식(카테고리 고정 순서, 상태색 재사용 금지 등)을 그대로 따릅니다.
+- Python 3.9 이상, `pip install manim`, FFmpeg가 필요합니다. 실제 수식 조판(`MathTex`/`Tex`)에는 LaTeX 배포판과 `dvisvgm`이 추가로 필요하며, 없으면 `Text`로 대체합니다.
+
+환경 점검: `python3 skills/math-explainer/scripts/scaffold_scene.py --doctor`.
+[Manim 레시피](skills/math-explainer/references/manim-recipes.md)
+
+## 비트 동기화 선택 기능
+
+배경음악의 비트·템포에 장면전환·자막·컷 타이밍을 맞추고 싶으면 [beat-sync 스킬](skills/beat-sync/SKILL.md)을 선택합니다. 일반 영상 기본 엔진과 삼방향 절차는 유지합니다.
+
+- `beat_analyze.py`(librosa)가 음악 파일을 **로컬에서만** 분석해 템포·비트·다운비트 시각과 CSS % 변환값을 담은 JSON을 만듭니다. 외부 서버로 전송하지 않으므로 별도 승인이 필요 없습니다.
+- 출력 JSON을 CSS `@keyframes` %, OpenFilm `film-plan.json` 샷 경계, shorts-studio 자막 교체 타이밍에 그대로 반영할 수 있습니다.
+- Python 3.9 이상, `pip install librosa soundfile`, FFmpeg가 필요합니다.
+- 템포가 바뀌는 곡이나 싱코페이션이 강한 곡은 자동 분석을 그대로 믿지 말고 실제로 들으며 확인해야 합니다.
+
+환경 점검: `python3 skills/beat-sync/scripts/beat_analyze.py --doctor`.
+[타이밍 반영 레시피](skills/beat-sync/references/timing-recipes.md)
 
 ## 저장소 구조
 `자산`은 제작 자산, `문서`는 설계·운영 문서, `예시`는 샘플, `스키마`는 데이터 계약을 담습니다. `스크립트`에는 CLI·REST·MCP·렌더링 코드가 있으며 `스타일`과 `테스트`에는 디자인 규칙과 자동 검증 자료가 있습니다. `.github/워크플로우`는 GitHub Actions 설정을 담습니다.

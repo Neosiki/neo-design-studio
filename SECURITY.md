@@ -40,6 +40,8 @@ Recursive deletion is limited to temp directories the scripts themselves create 
 
 Mainstream registry packages only (`playwright`, `sharp`, `pptxgenjs`, `pdf-lib`, `requests`), installed via standard `npm`/`pip`/`uv` — no binary downloads from arbitrary URLs. One documented exception to be aware of: `npx hyperframes init` (optional animation backend, see `references/hyperframes-backend.md`) installs 19 hyperframes documentation skills into `~/.claude/skills/`. This is called out with a warning in the docs before the command.
 
+The optional `skills/beat-sync` (`pip install librosa soundfile`) and `skills/math-explainer` (`pip install manim`, plus a user-installed LaTeX distribution and `dvisvgm` for real formula typesetting) are likewise mainstream PyPI packages, installed only when you run those skills. Both analyze/render **entirely locally** and make no network calls of their own — they are not part of the network-destinations table above because that table is already exhaustive and they add nothing to it.
+
 ## Hooks
 
 `scripts/design-gate-hook.sh` is **never installed automatically** — nothing in this skill writes to `settings.json`. If you manually opt in, its entire behavior is: block long-video render commands (exit 2) until a design-approval file exists. It makes no network calls, writes nothing, deletes nothing.
