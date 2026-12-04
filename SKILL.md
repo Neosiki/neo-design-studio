@@ -52,6 +52,8 @@ metadata:
 | 화이트보드·손글씨·SRT 기반 영상 | `skills/whiteboard-video/SKILL.md` |
 | 쇼츠·릴스·세로(9:16) 영상, 한국어 음성+자막, 같은 형식 여러 편 일괄 제작 | 선택형 `skills/shorts-studio/SKILL.md`. 삼방향 선택을 거친 뒤 대본→음성→자막→합성을 이 경로에서 처리합니다. 일반 영상 경로를 바꾸지 않습니다. |
 | 웹툰·4컷만화·세로 스크롤 만화, 매장 홍보 SNS 4컷, 말풍선 합성 | 선택형 `skills/webtoon-studio/SKILL.md`. 삼방향(화풍) 선택을 거친 뒤 콘티→컷 그림(Claude가 SVG로 직접 그리거나 외부 도구 파일 사용)→말풍선 합성→4컷/세로 스크롤 내보내기를 이 경로에서 처리합니다. |
+| 수식 변형·좌표계·함수 그래프·통계 차트 등 수학·과학 설명 영상 | 선택형 `skills/math-explainer/SKILL.md`. Manim(Python)으로 LaTeX 수식과 정밀 좌표 변환을 렌더링합니다. 차트가 있으면 dataviz 색상 공식을 그대로 따릅니다. 일반 영상 경로(HyperFrames/GSAP)와 삼방향 절차를 바꾸지 않습니다. |
+| 배경음악 비트·템포에 맞춰 장면전환·자막·컷 타이밍을 맞추는 작업 | 선택형 `skills/beat-sync/SKILL.md`. librosa로 로컬에서 비트·다운비트를 분석해 CSS 퍼센트 키프레임이나 OpenFilm 컷 경계로 바로 쓸 JSON을 만듭니다. 오디오는 외부로 전송되지 않습니다. |
 | 기존 영상의 컷·자막 시점 분석, 원본과 렌더 대조, 영상 재구성 준비 | [참조 영상 가이드](references/reference-video.md) → `design reference inspect/compare/plan`. 로컬 FFmpeg·FFprobe로 프레임을 측정합니다. |
 | OpenFilm·실제 영상과 HTML을 섞는 미디어 타임라인 | `references/openfilm-backend.md` → `design film help`. 실제 트랙 편집은 OpenFilm Studio, 샷 계획과 편집 보호는 film 보조 명령을 사용합니다. |
 | 프로젝트 전달·다른 PC에서 이어 작업·납품 누락 점검 | `design handoff help` → `docs/OCTOBER_2026_KO.md`. 정적 참조 파일·SHA-256·재개 안내를 새 폴더에 묶습니다. |
@@ -576,6 +578,14 @@ node scripts/design/cli.mjs resume        # 중단했다 돌아왔을 때
 ### 선택형 기능 · webtoon-studio
 
 웹툰·4컷만화를 요청하면 [웹툰 경로](skills/webtoon-studio/SKILL.md)를 읽습니다. 매장 홍보 4컷(메뉴 소개·이벤트·후기 소개), 10~30컷 세로 스크롤 에피소드, 4컷 전용 세 모드를 지원합니다. 콘티 검사(`check`), 컷 그림 마련(Claude가 SVG로 직접 그리는 `art` 경로, 또는 `prompts`가 만드는 컷별 프롬프트 2안으로 외부 도구 사용), 컷 그림 위의 말풍선·효과음·실제 로고 합성과 컷 경계 기준 페이지 분할(`compose`)을 제공합니다. `art` 경로는 마스코트·사물·음식·배경에 맞고 사실적인 인물과 제품 사진 질감은 외부 도구나 실제 사진으로 대신합니다. 후기·가격·기간은 대표 확인 자료로만 채우고, 실존 인물이나 기존 캐릭터를 닮은 인물은 만들지 않습니다. 일반 영상 기본 엔진과 삼방향 절차는 바꾸지 않습니다.
+
+### 선택형 기능 · math-explainer
+
+수식 변형, 좌표계·함수 그래프, 통계 차트 등 수학·과학 개념을 설명하는 영상을 요청하면 [수학 설명 경로](skills/math-explainer/SKILL.md)를 읽습니다. 렌더러는 HyperFrames/GSAP와는 다른 Manim(Python+Cairo/OpenGL)이라 시간 계약이 다르며, 완성된 MP4 클립으로만 다른 엔진과 합성합니다. 수식 뼈대(`formula`)·좌표계+그래프 뼈대(`graph`)·통계 차트 뼈대(`stats`)를 `scaffold_scene.py`로 생성한 뒤 내용을 채웁니다. 차트가 들어가면 dataviz 스킬의 색상 공식(카테고리 고정 순서, 순차 단일 색조, 발산 2색+중립 중간값, 상태색 재사용 금지)을 그대로 따릅니다. 새 디자인이면 삼방향 절차는 그대로 적용합니다. LaTeX(texlive+dvisvgm)이 없으면 MathTex/Tex 대신 Text로 대체해야 함을 먼저 확인합니다.
+
+### 선택형 기능 · beat-sync
+
+배경음악의 비트·템포에 맞춰 장면전환, 쇼츠 자막 교체, OpenFilm 컷 경계를 맞추고 싶을 때 [비트 동기화 경로](skills/beat-sync/SKILL.md)를 읽습니다. `beat_analyze.py`(librosa)가 음악 파일을 **로컬에서만** 분석해 템포·비트·다운비트 시각과 CSS % 변환값을 담은 JSON을 만듭니다. 외부 서버로 전송하지 않으므로 shorts-studio의 Edge 읽어주기와 달리 사전 승인이 필요 없습니다. 템포가 바뀌는 곡이나 싱코페이션이 강한 곡은 자동 분석 결과를 그대로 믿지 말고 실제로 들으며 확인합니다. 일반 영상 기본 엔진과 삼방향 절차는 바꾸지 않습니다.
 
 ### 선택형 플러그인 · whiteboard-video
 

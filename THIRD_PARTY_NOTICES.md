@@ -70,6 +70,25 @@ skills/shorts-studio can call the user-installed Python package `edge-tts`
 No edge-tts code is included in this repository; its license and the terms of the
 service it connects to are the user's responsibility. Not endorsed by Microsoft or the edge-tts authors.
 
+# Optional beat-sync (not bundled)
+
+skills/beat-sync can call the user-installed Python package `librosa`
+(https://github.com/librosa/librosa, install with `pip install librosa soundfile`,
+ISC license) as a separate local process. No librosa code is included in this
+repository; its license is the user's responsibility. All analysis runs locally —
+the audio file is never sent to any external service. Not endorsed by the librosa
+project.
+
+# Optional math-explainer (not bundled)
+
+skills/math-explainer can call the user-installed Python package `manim` (Manim
+Community Edition, https://github.com/ManimCommunity/manim, install with
+`pip install manim`, MIT license) as a separate process to render scenes to MP4.
+MathTex/Tex rendering additionally depends on a user-installed LaTeX distribution
+(e.g. TeX Live) and `dvisvgm`. No manim or LaTeX code is included in this
+repository; their licenses are the user's responsibility. Not endorsed by the
+Manim Community or any LaTeX distribution's maintainers.
+
 # Optional webtoon-studio (concept reference only)
 
 The optional webtoon workflow in skills/webtoon-studio was designed after reading the public description of the
